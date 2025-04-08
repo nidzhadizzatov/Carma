@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>Car Recommendation Tester</title>
+   <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800 font-sans p-8 max-w-2xl mx-auto space-y-6">
+
+   <h1 class="text-2xl font-bold mb-6">🚗 Car Recommendation Tester</h1>
+
+   <div class="space-y-4">
+
+      <label class="block">
+         <span class="block font-medium mb-1">Location:</span>
+         <input type="text" id="location" value="Cartago, Costa Rica"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+      </label>
+
+      <label class="block">
+         <span class="block font-medium mb-1">Financing:</span>
+         <input type="checkbox" id="financing" checked class="h-5 w-5 ml-2 align-middle" />
+      </label>
+
+      <label class="block">
+         <span class="block font-medium mb-1">Financing Budget:</span>
+         <input type="text" id="budget" value="200-400" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+      </label>
+
+      <label class="block">
+         <span class="block font-medium mb-1">Usage (comma separated):</span>
+         <input type="text" id="usage" value="weekend outings, mountain/off-road driving, family trips"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+      </label>
+
+      <label class="block">
+         <span class="block font-medium mb-1">Vehicle Condition:</span>
+         <select id="vehicle_condition" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+            <option value="indifferent" selected>Indifferent</option>
+            <option value="new">New</option>
+            <option value="used">Used</option>
+         </select>
+      </label>
+
+      <label class="block">
+         <span class="block font-medium mb-1">Must-Have Features (comma separated):</span>
+         <input type="text" id="must_have_features" value="good fuel consumption, attractive design, reverse camera"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+      </label>
+
+      <label class="block">
+         <span class="block font-medium mb-1">Deal Breakers (comma separated):</span>
+         <input type="text" id="deal_breakers" value="outdated design, low safety, poor reliability"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+      </label>
+
+      <label class="block">
+         <span class="block font-medium mb-1">Ownership Duration:</span>
+         <select id="ownership_duration" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+            <option value="1-2 years">1-2 years</option>
+            <option value="3-5 years" selected>3-5 years</option>
+            <option value="more than 5 years">More than 5 years</option>
+         </select>
+      </label>
+
+      <button id="sendRequest" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-md">
+         Send Request
+      </button>
+
+      <pre id="response"
+         class="mt-4 bg-white p-4 border border-gray-200 rounded-md text-sm whitespace-pre-wrap overflow-auto"></pre>
+
+   </div>
+
+   <script>
+      document.getElementById("sendRequest").addEventListener("click", function () {
+         const payload = {
+            location: document.getElementById("location").value,
+            financing: document.getElementById("financing").checked,
+            budget: document.getElementById("budget").value,
+            usage: document.getElementById("usage").value.split(",").map(s => s.trim()).filter(Boolean),
+            vehicle_condition: document.getElementById("vehicle_condition").value,
+            must_have_features: document.getElementById("must_have_features").value.split(",").map(s => s.trim()).filter(Boolean),
+            deal_breakers: document.getElementById("deal_breakers").value.split(",").map(s => s.trim()).filter(Boolean),
+            ownership_duration: document.getElementById("ownership_duration").value
+         };
+
+         fetch("http://localhost:8080/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+         })
+            .then(response => response.json())
+            .then(data => {
+               document.getElementById("response").innerText = JSON.stringify(data, null, 2);
+            })
+            .catch(error => {
+               document.getElementById("response").innerText = "Error: " + error;
+            });
+      });
+   </script>
+
+</body>
+
+</html>
